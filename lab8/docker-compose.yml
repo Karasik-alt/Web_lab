@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hamster_db_lab8
+    environment:
+      POSTGRES_USER: hamster
+      POSTGRES_PASSWORD: hamster
+      POSTGRES_DB: hamsters
+    volumes:
+      - pgdata_lab8:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hamster -d hamsters"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: hamster_lab8_app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql+psycopg://hamster:hamster@db:5432/hamsters
+
+  nginx:
+    image: nginx:alpine
+    container_name: hamster_lab8_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./static:/var/www/static:ro
+    depends_on:
+      - app
+
+volumes:
+  pgdata_lab8:

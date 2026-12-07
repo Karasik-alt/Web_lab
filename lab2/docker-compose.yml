@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hamster_db
+    environment:
+      POSTGRES_USER: hamster
+      POSTGRES_PASSWORD: hamster
+      POSTGRES_DB: hamsters
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hamster -d hamsters"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: hamster_lab2
+    ports:
+      - "8000:8000"  # Если порт занят, поменяй на "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy # Ждем, пока база не будет здорова
+    environment:
+      - DATABASE_URL=postgresql+psycopg://hamster:hamster@db:5432/hamsters
+
+volumes:
+  pgdata:
