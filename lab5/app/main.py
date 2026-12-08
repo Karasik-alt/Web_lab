@@ -17,8 +17,6 @@ for i in range(10):
 
 app = FastAPI(title="Hamster API - Clean Architecture")
 
-# Dependency Injection
-
 
 def get_db():
     db = SessionLocal()
@@ -38,8 +36,6 @@ def get_service(db: Session = Depends(get_db)):
 @app.get("/homik.jpg")
 def get_bg():
     return FileResponse("homik.jpg")
-
-# --- ROUTERS (Handlers) ---
 
 
 @app.get("/", response_class=HTMLResponse)

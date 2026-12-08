@@ -10,7 +10,7 @@ class HamsterAlreadyExists(Exception):
 class HamsterNotFound(Exception):
     pass
 
-# --- Слой Repository (работа с БД) ---
+# Слой Repository
 
 
 class HamsterRepository:
@@ -36,7 +36,7 @@ class HamsterRepository:
         self.db.delete(hamster)
         self.db.commit()
 
-# --- Слой Service  ---
+# Слой Service
 
 
 class HamsterService:

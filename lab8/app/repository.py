@@ -42,7 +42,6 @@ class CageRepository:
         self.db.refresh(cage)
         return cage
 
-    # ОПТИМИЗАЦИЯ N+1: selectinload делает 2 запроса вместо N+1
     def get_all_with_hamsters(self, owner_id: int):
         return self.db.query(Cage).options(selectinload(Cage.hamsters)).filter(Cage.owner_id == owner_id).all()
 
@@ -89,9 +88,8 @@ class HamsterService:
             raise HamsterNotFound()
         self.repo.delete(hamster)
 
-    # ТРАНЗАКЦИЯ И КОНКУРЕНТНОСТЬ
     def move_to_cage(self, hamster_id: int, cage_id: int, owner_id: int):
-        # Блокируем строку клетки (with_for_update), чтобы никто другой не мог её изменить, пока мы работаем
+        # Блокируем строку клетки
         cage = self.db.query(Cage).filter(
             Cage.id == cage_id, Cage.owner_id == owner_id).with_for_update().first()
         if not cage:
@@ -106,10 +104,8 @@ class HamsterService:
         current_count = self.db.query(Hamster).filter(
             Hamster.cage_id == cage.id).count()
         if current_count >= cage.capacity:
-            # Транзакция откатится (rollback), так как мы выкидываем ошибку
             raise CageIsFull()
 
-        # Изменяем и коммитим
         hamster.cage_id = cage.id
         self.db.commit()
         return hamster

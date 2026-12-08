@@ -40,8 +40,6 @@ def get_db():
 def get_service(db: Session = Depends(get_db)):
     return HamsterService(HamsterRepository(db))
 
-# Dependency: получаем текущего пользователя по токену
-
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     try:
@@ -57,7 +55,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         raise HTTPException(status_code=401, detail="User not found")
     return user
 
-# --- РОУТЫ АУТЕНТИФИКАЦИИ ---
+# РОУТЫ АУТЕНТИФИКАЦИИ
 
 
 @app.post("/register", response_model=UserResponse)
@@ -78,7 +76,6 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
         raise HTTPException(
             status_code=400, detail="Incorrect username or password")
 
-    # Создаем JWT токен на 30 минут
     expire = datetime.utcnow() + timedelta(minutes=30)
     token = jwt.encode({"sub": user.username, "exp": expire},
                        SECRET_KEY, algorithm=ALGORITHM)
@@ -89,7 +86,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
 
-# --- РОУТЫ ХОМЯЧКОВ (ЗАЩИЩЕННЫЕ) ---
+# РОУТЫ ХОМЯЧКОВ
 
 
 @app.get("/hamsters", response_model=list[HamsterResponse])
@@ -114,7 +111,7 @@ def delete_hamster(id: int, service: HamsterService = Depends(get_service), curr
         raise HTTPException(
             status_code=404, detail="Хомячок не найден (или он не ваш)")
 
-# --- HTML Интерфейс (С картинкой) ---
+# Интерфейс
 
 
 @app.get("/homik.jpg")

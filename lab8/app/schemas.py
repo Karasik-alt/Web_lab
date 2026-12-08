@@ -44,7 +44,7 @@ class CageResponse(BaseModel):
     name: str
     capacity: int
     owner_id: int
-    hamsters: List[HamsterResponse] = []  # Вложенный список хомяков (для N+1)
+    hamsters: List[HamsterResponse] = []
 
     class Config:
         from_attributes = True

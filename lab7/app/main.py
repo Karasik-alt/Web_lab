@@ -66,7 +66,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     ) + timedelta(minutes=30)}, SECRET_KEY, algorithm=ALGORITHM)
     return {"access_token": token, "token_type": "bearer"}
 
-# --- ХОМЯЧКИ ---
+# ХОМЯЧКИ
 
 
 @app.get("/hamsters", response_model=list[HamsterResponse])
@@ -81,7 +81,7 @@ def create_hamster(data: HamsterBase, db: Session = Depends(get_db), current_use
     except HamsterAlreadyExists:
         raise HTTPException(status_code=400, detail="Имя занято")
 
-# --- КЛЕТКИ И ТРАНЗАКЦИИ ---
+# КЛЕТКИ
 
 
 @app.post("/cages", response_model=CageResponse, status_code=201)
@@ -91,8 +91,6 @@ def create_cage(data: CageCreate, db: Session = Depends(get_db), current_user: U
 
 @app.get("/cages", response_model=list[CageResponse])
 def get_cages(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    # Если бы мы использовали обычный lazy load (cage.hamsters), это вызвало бы N+1.
-    # Мы используем selectinload внутри репозитория.
     return CageRepository(db).get_all_with_hamsters(current_user.id)
 
 
@@ -106,8 +104,6 @@ def move_hamster(hamster_id: int, cage_id: int, db: Session = Depends(get_db), c
     except (CageNotFound, HamsterNotFound):
         raise HTTPException(
             status_code=404, detail="Клетка или хомяк не найдены")
-
-# --- HTML (С картинкой) ---
 
 
 @app.get("/homik.jpg")

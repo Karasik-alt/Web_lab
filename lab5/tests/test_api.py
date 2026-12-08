@@ -7,7 +7,7 @@ from sqlalchemy.pool import StaticPool
 from app.main import app, get_db
 from app.database import Base
 
-# Настройка тестовой БД (SQLite в памяти)
+# Настройка тестовой БД
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
@@ -18,7 +18,7 @@ TestingSessionLocal = sessionmaker(
     autocommit=False, autoflush=False, bind=engine)
 Base.metadata.create_all(bind=engine)
 
-# Подменяем реальную БД на тестовую (Dependency Override)
+# Подменяем реальную БД на тестовую
 
 
 def override_get_db():
@@ -50,9 +50,9 @@ def test_create_hamster_duplicate_name():
 
 
 def test_create_hamster_invalid_weight():
-    # Вес меньше 11 (ошибочный сценарий)
+    # Вес меньше 11
     response = client.post("/hamsters", json={"name": "Малыш", "weight": 5})
-    assert response.status_code == 422  # Ошибка валидации Pydantic
+    assert response.status_code == 422
 
 
 def test_get_hamsters():

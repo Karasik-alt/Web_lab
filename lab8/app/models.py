@@ -15,10 +15,10 @@ class User(Base):
 class Cage(Base):
     __tablename__ = "cages"
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)  # ИНДЕКС для быстрого поиска по имени
+    name = Column(String, index=True)  # Для быстрого поиска по имени
     capacity = Column(Integer, default=1)  # Сколько хомяков влезает
     owner_id = Column(Integer, ForeignKey("users.id"),
-                      index=True)  # ИНДЕКС для ForeignKey
+                      index=True)
 
     owner = relationship("User", back_populates="cages")
     hamsters = relationship("Hamster", back_populates="cage")

@@ -23,7 +23,7 @@ def test_service_create_hamster_success():
 
 def test_service_create_hamster_duplicate():
     mock_repo = MagicMock()
-    # Имитируем, что хомячок с таким именем уже есть в БД
+    # Имитируем что хомячок с таким именем уже есть в БД
     mock_repo.get_by_name.return_value = Hamster(id=1, name="Хома", weight=100)
 
     service = HamsterService(mock_repo)
@@ -32,7 +32,7 @@ def test_service_create_hamster_duplicate():
     with pytest.raises(HamsterAlreadyExists):
         service.create(data)
 
-    mock_repo.create.assert_not_called()  # Проверяем, что создавать не стали
+    mock_repo.create.assert_not_called()  # Проверяем что создавать не стали
 
 
 def test_service_delete_hamster_not_found():
